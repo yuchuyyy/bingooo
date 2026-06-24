@@ -1,0 +1,628 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1rem; max-width: 680px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+.title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+.subtitle { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); font-size: 14px; cursor: pointer; transition: background 0.15s; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.btn-primary:hover { opacity: 0.85; }
+.btn-danger { border-color: #E24B4A; color: #A32D2D; }
+.btn-danger:hover { background: #FCEBEB; }
+.btn-full { width: 100%; justify-content: center; margin-bottom: 8px; }
+
+input[type="text"], input[type="number"] { width: 100%; padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 14px; margin-bottom: 12px; }
+input:focus { outline: none; box-shadow: 0 0 0 2px #B5D4F4; }
+label { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; }
+
+.room-code { font-size: 32px; font-weight: 500; letter-spacing: 8px; color: var(--color-text-primary); text-align: center; padding: 1rem; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin: 1rem 0; }
+
+.players-list { list-style: none; }
+.players-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 14px; color: var(--color-text-primary); }
+.players-list li:last-child { border-bottom: none; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+.badge-host { background: #E6F1FB; color: #0C447C; }
+.badge-ready { background: #EAF3DE; color: #3B6D11; }
+.badge-waiting { background: #F1EFE8; color: #5F5E5A; }
+
+.bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 1rem 0; }
+.bingo-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; background: var(--color-background-primary); color: var(--color-text-primary); user-select: none; }
+.bingo-cell:hover:not(.called):not(.free) { background: var(--color-background-secondary); }
+.bingo-cell.called { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+.bingo-cell.mine-called { background: #185FA5; color: #E6F1FB; border-color: #185FA5; }
+.bingo-cell.free { background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 11px; cursor: default; }
+.bingo-cell.line-complete { background: #EAF3DE; color: #3B6D11; border-color: #97C459; }
+
+.header-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 2px; }
+.header-cell { text-align: center; font-size: 18px; font-weight: 500; color: var(--color-text-secondary); padding: 4px; }
+
+.status-bar { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; margin-bottom: 1rem; font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #639922; flex-shrink: 0; }
+.dot.waiting { background: #BA7517; }
+.dot.ended { background: #E24B4A; }
+
+.called-numbers { display: flex; flex-wrap: wrap; gap: 6px; margin: 1rem 0; }
+.num-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; background: #185FA5; color: #E6F1FB; }
+
+.opponents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 1rem; }
+.opponent-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px; }
+.opponent-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.opponent-lines { font-size: 12px; color: var(--color-text-secondary); }
+.mini-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 6px; }
+.mini-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--color-border-tertiary); }
+.mini-cell.hit { background: #185FA5; }
+.mini-cell.free { background: #B4B2A9; }
+
+.bingo-announce { text-align: center; padding: 1rem; background: #EAF3DE; border-radius: var(--border-radius-md); margin-bottom: 1rem; }
+.bingo-announce h2 { font-size: 22px; font-weight: 500; color: #3B6D11; }
+.bingo-announce p { font-size: 14px; color: #3B6D11; }
+
+.win-announce { text-align: center; padding: 1.5rem; background: #E6F1FB; border-radius: var(--border-radius-md); margin-bottom: 1rem; }
+.win-announce h2 { font-size: 22px; font-weight: 500; color: #0C447C; }
+.win-announce p { font-size: 14px; color: #185FA5; margin-top: 4px; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 1rem; }
+.tab { padding: 6px 14px; font-size: 13px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+
+.log { max-height: 120px; overflow-y: auto; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px; }
+.log-item { font-size: 12px; color: var(--color-text-secondary); padding: 2px 0; }
+.log-item.highlight { color: var(--color-text-primary); font-weight: 500; }
+
+.input-row { display: flex; gap: 8px; }
+.input-row input { margin-bottom: 0; flex: 1; }
+
+.error-msg { font-size: 13px; color: #A32D2D; background: #FCEBEB; border-radius: var(--border-radius-md); padding: 8px 12px; margin-bottom: 12px; display: none; }
+.error-msg.show { display: block; }
+
+.loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--color-border-tertiary); border-top-color: var(--color-text-primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; margin-top: 1rem; }
+
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1rem 0; }
+
+.call-btn-area { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+.big-number { font-size: 48px; font-weight: 500; color: var(--color-text-primary); line-height: 1; padding: 0.5rem 1rem; background: var(--color-background-secondary); border-radius: var(--border-radius-md); min-width: 80px; text-align: center; }
+</style>
+
+<div class="app">
+<h2 class="sr-only">多人賓果對戰遊戲</h2>
+
+<!-- 首頁 -->
+<div class="screen active" id="screen-home">
+  <p class="title">賓果對戰 <i class="ti ti-cards" aria-hidden="true"></i></p>
+  <p class="subtitle">建立或加入房間，與朋友跨裝置對戰！</p>
+  <div id="home-error" class="error-msg"></div>
+  <div class="card">
+    <label>你的名字</label>
+    <input type="text" id="player-name" placeholder="輸入名字..." maxlength="10" />
+    <button class="btn btn-primary btn-full" onclick="goCreate()"><i class="ti ti-plus" aria-hidden="true"></i> 建立新房間</button>
+    <hr class="divider">
+    <label>加入現有房間</label>
+    <div class="input-row">
+      <input type="text" id="join-code" placeholder="輸入房間代碼" maxlength="6" style="text-transform:uppercase;" />
+      <button class="btn btn-primary" onclick="goJoin()">加入</button>
+    </div>
+  </div>
+  <p style="font-size:12px;color:var(--color-text-secondary);text-align:center;">遊戲資料儲存於雲端，每局約 30 分鐘後自動清除</p>
+</div>
+
+<!-- 等待室 -->
+<div class="screen" id="screen-lobby">
+  <p class="title">等待室</p>
+  <p class="subtitle" id="lobby-subtitle">等待玩家加入...</p>
+  <div class="card">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">房間代碼（分享給朋友）</p>
+    <div class="room-code" id="room-code-display">------</div>
+    <button class="btn btn-full" onclick="copyCode()"><i class="ti ti-copy" aria-hidden="true"></i> 複製代碼</button>
+  </div>
+  <div class="card">
+    <p class="section-title">玩家列表</p>
+    <ul class="players-list" id="players-list"></ul>
+  </div>
+  <div id="lobby-host-actions" style="display:none;">
+    <button class="btn btn-primary btn-full" id="start-btn" onclick="startGame()"><i class="ti ti-player-play" aria-hidden="true"></i> 開始遊戲</button>
+    <p style="font-size:12px;color:var(--color-text-secondary);text-align:center;margin-top:4px;">至少需要 2 名玩家才能開始</p>
+  </div>
+  <button class="btn btn-danger btn-full" onclick="leaveGame()" style="margin-top:8px;"><i class="ti ti-door-exit" aria-hidden="true"></i> 離開房間</button>
+</div>
+
+<!-- 遊戲中 -->
+<div class="screen" id="screen-game">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('board')" id="tab-board">我的棋盤</button>
+    <button class="tab" onclick="switchTab('opponents')" id="tab-opponents">對手狀況</button>
+    <button class="tab" onclick="switchTab('log')" id="tab-log">紀錄</button>
+  </div>
+  
+  <div id="game-error" class="error-msg"></div>
+  <div id="bingo-announce" class="bingo-announce" style="display:none;">
+    <h2>🎉 賓果！</h2>
+    <p id="bingo-announce-text">你完成了一條線！</p>
+  </div>
+  <div id="win-announce" class="win-announce" style="display:none;">
+    <h2 id="win-title">🏆 勝利！</h2>
+    <p id="win-text">恭喜你獲得勝利！</p>
+  </div>
+  
+  <div id="tab-content-board">
+    <div class="status-bar">
+      <div class="dot" id="status-dot"></div>
+      <span id="status-text">等待叫號...</span>
+    </div>
+    
+    <div id="caller-area" style="display:none;">
+      <p class="section-title">叫號（你是主持人）</p>
+      <div class="call-btn-area">
+        <div class="big-number" id="last-called">-</div>
+        <button class="btn btn-primary" onclick="callNumber()" id="call-btn"><i class="ti ti-dice" aria-hidden="true"></i> 叫下一號</button>
+      </div>
+    </div>
+    
+    <p class="section-title">已叫出的號碼（<span id="called-count">0</span>/75）</p>
+    <div class="called-numbers" id="called-numbers"></div>
+    
+    <p class="section-title">我的棋盤</p>
+    <div class="header-row">
+      <div class="header-cell">B</div>
+      <div class="header-cell">I</div>
+      <div class="header-cell">N</div>
+      <div class="header-cell">G</div>
+      <div class="header-cell">O</div>
+    </div>
+    <div class="bingo-grid" id="bingo-grid"></div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-top:4px;">已完成 <span id="line-count">0</span> 條線</p>
+  </div>
+  
+  <div id="tab-content-opponents" style="display:none;">
+    <p class="section-title">對手狀況</p>
+    <div class="opponents-grid" id="opponents-grid"></div>
+  </div>
+  
+  <div id="tab-content-log" style="display:none;">
+    <p class="section-title">遊戲紀錄</p>
+    <div class="log" id="game-log"></div>
+  </div>
+  
+  <button class="btn btn-danger" onclick="leaveGame()" style="margin-top:1rem;"><i class="ti ti-door-exit" aria-hidden="true"></i> 離開遊戲</button>
+</div>
+
+<!-- 結束 -->
+<div class="screen" id="screen-end">
+  <p class="title">遊戲結束</p>
+  <div class="card" id="end-result"></div>
+  <button class="btn btn-primary btn-full" onclick="backToHome()"><i class="ti ti-home" aria-hidden="true"></i> 回首頁</button>
+</div>
+
+</div>
+
+<script>
+const STORAGE_KEY_PREFIX = 'bingo_room_';
+const API_URL = 'https://api.anthropic.com/v1/messages';
+
+let state = {
+  playerName: '',
+  roomCode: '',
+  playerId: '',
+  isHost: false,
+  board: [],
+  calledNumbers: [],
+  lines: 0,
+  polling: null,
+  lastEventIdx: 0,
+  gameLog: []
+};
+
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function showError(el, msg) {
+  const e = document.getElementById(el);
+  e.textContent = msg;
+  e.classList.add('show');
+  setTimeout(() => e.classList.remove('show'), 4000);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function switchTab(tab) {
+  ['board','opponents','log'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-content-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function generateBoard() {
+  const board = [];
+  const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+  for (let col = 0; col < 5; col++) {
+    const pool = [];
+    for (let n = ranges[col][0]; n <= ranges[col][1]; n++) pool.push(n);
+    pool.sort(() => Math.random() - 0.5);
+    for (let row = 0; row < 5; row++) {
+      board.push(col === 2 && row === 2 ? 'FREE' : pool[row]);
+    }
+  }
+  return board;
+}
+
+function countLines(board, called) {
+  const hit = (i) => board[i] === 'FREE' || called.includes(board[i]);
+  const lines = [
+    [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+    [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+    [0,6,12,18,24],[4,8,12,16,20]
+  ];
+  return lines.filter(l => l.every(hit)).length;
+}
+
+function getLineIndices(board, called) {
+  const hit = (i) => board[i] === 'FREE' || called.includes(board[i]);
+  const lines = [
+    [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+    [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+    [0,6,12,18,24],[4,8,12,16,20]
+  ];
+  const complete = new Set();
+  lines.filter(l => l.every(hit)).forEach(l => l.forEach(i => complete.add(i)));
+  return complete;
+}
+
+async function callAI(prompt, systemPrompt) {
+  const resp = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      system: systemPrompt || 'You are a game state manager. Always respond with valid JSON only, no markdown, no explanation.',
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!resp.ok) throw new Error('API error ' + resp.status);
+  const data = await resp.json();
+  const text = data.content.map(c => c.text || '').join('');
+  return JSON.parse(text.replace(/```json|```/g, '').trim());
+}
+
+async function saveRoom(roomData) {
+  await window.storage.set(STORAGE_KEY_PREFIX + roomData.code, JSON.stringify(roomData), true);
+}
+
+async function loadRoom(code) {
+  try {
+    const r = await window.storage.get(STORAGE_KEY_PREFIX + code.toUpperCase(), true);
+    return r ? JSON.parse(r.value) : null;
+  } catch { return null; }
+}
+
+function generateRoomCode() {
+  return Math.random().toString(36).slice(2,8).toUpperCase();
+}
+
+async function goCreate() {
+  const name = document.getElementById('player-name').value.trim();
+  if (!name) { showError('home-error', '請輸入你的名字'); return; }
+  
+  state.playerName = name;
+  state.playerId = uid();
+  state.isHost = true;
+  state.roomCode = generateRoomCode();
+  state.board = generateBoard();
+  state.calledNumbers = [];
+  state.lines = 0;
+  state.gameLog = [];
+  
+  const room = {
+    code: state.roomCode,
+    status: 'lobby',
+    hostId: state.playerId,
+    players: [{
+      id: state.playerId,
+      name: name,
+      board: state.board,
+      lines: 0,
+      bingoed: false
+    }],
+    calledNumbers: [],
+    events: [{ type: 'join', name, ts: Date.now() }],
+    winner: null,
+    created: Date.now()
+  };
+  
+  await saveRoom(room);
+  showScreen('lobby');
+  document.getElementById('room-code-display').textContent = state.roomCode;
+  document.getElementById('lobby-subtitle').textContent = '等待玩家加入...';
+  document.getElementById('lobby-host-actions').style.display = 'block';
+  startLobbyPolling();
+  updateLobbyUI(room);
+}
+
+async function goJoin() {
+  const name = document.getElementById('player-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (!name) { showError('home-error', '請輸入你的名字'); return; }
+  if (!code) { showError('home-error', '請輸入房間代碼'); return; }
+  
+  const room = await loadRoom(code);
+  if (!room) { showError('home-error', '找不到此房間，請確認代碼'); return; }
+  if (room.status !== 'lobby') { showError('home-error', '此房間已開始遊戲'); return; }
+  if (room.players.length >= 6) { showError('home-error', '房間已滿'); return; }
+  
+  state.playerName = name;
+  state.playerId = uid();
+  state.isHost = false;
+  state.roomCode = code;
+  state.board = generateBoard();
+  state.calledNumbers = [];
+  state.lines = 0;
+  state.gameLog = [];
+  
+  room.players.push({ id: state.playerId, name, board: state.board, lines: 0, bingoed: false });
+  room.events.push({ type: 'join', name, ts: Date.now() });
+  await saveRoom(room);
+  
+  showScreen('lobby');
+  document.getElementById('room-code-display').textContent = code;
+  document.getElementById('lobby-subtitle').textContent = '等待主持人開始...';
+  document.getElementById('lobby-host-actions').style.display = 'none';
+  startLobbyPolling();
+  updateLobbyUI(room);
+}
+
+function updateLobbyUI(room) {
+  const list = document.getElementById('players-list');
+  list.innerHTML = '';
+  room.players.forEach(p => {
+    const li = document.createElement('li');
+    const isMe = p.id === state.playerId;
+    const isHost = p.id === room.hostId;
+    li.innerHTML = `<i class="ti ti-user" aria-hidden="true" style="color:var(--color-text-secondary);font-size:16px;"></i>
+      <span style="flex:1;">${p.name}${isMe?' (你)':''}</span>
+      ${isHost ? '<span class="badge badge-host">主持人</span>' : ''}`;
+    list.appendChild(li);
+  });
+  const startBtn = document.getElementById('start-btn');
+  if (startBtn) startBtn.disabled = room.players.length < 2;
+}
+
+function startLobbyPolling() {
+  if (state.polling) clearInterval(state.polling);
+  state.polling = setInterval(async () => {
+    const room = await loadRoom(state.roomCode);
+    if (!room) return;
+    updateLobbyUI(room);
+    if (room.status === 'playing') {
+      clearInterval(state.polling);
+      enterGame(room);
+    }
+  }, 2000);
+}
+
+async function startGame() {
+  const room = await loadRoom(state.roomCode);
+  if (!room || room.players.length < 2) return;
+  room.status = 'playing';
+  room.events.push({ type: 'start', ts: Date.now() });
+  await saveRoom(room);
+  clearInterval(state.polling);
+  enterGame(room);
+}
+
+function enterGame(room) {
+  const me = room.players.find(p => p.id === state.playerId);
+  if (me) state.board = me.board;
+  state.calledNumbers = room.calledNumbers || [];
+  showScreen('game');
+  
+  document.getElementById('caller-area').style.display = room.hostId === state.playerId ? 'block' : 'none';
+  renderBoard();
+  updateCalledNumbers();
+  startGamePolling(room);
+}
+
+function renderBoard() {
+  const grid = document.getElementById('bingo-grid');
+  grid.innerHTML = '';
+  const completeIdxs = getLineIndices(state.board, state.calledNumbers);
+  state.board.forEach((val, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'bingo-cell';
+    if (val === 'FREE') { cell.classList.add('free'); cell.textContent = '★'; }
+    else if (completeIdxs.has(i)) { cell.classList.add('line-complete'); cell.textContent = val; }
+    else if (state.calledNumbers.includes(val)) { cell.classList.add('mine-called'); cell.textContent = val; }
+    else { cell.textContent = val; }
+    grid.appendChild(cell);
+  });
+  const lines = countLines(state.board, state.calledNumbers);
+  document.getElementById('line-count').textContent = lines;
+}
+
+function updateCalledNumbers() {
+  const area = document.getElementById('called-numbers');
+  area.innerHTML = '';
+  state.calledNumbers.forEach(n => {
+    const b = document.createElement('div');
+    b.className = 'num-badge';
+    b.textContent = n;
+    area.appendChild(b);
+  });
+  document.getElementById('called-count').textContent = state.calledNumbers.length;
+}
+
+function renderOpponents(room) {
+  const grid = document.getElementById('opponents-grid');
+  grid.innerHTML = '';
+  room.players.filter(p => p.id !== state.playerId).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'opponent-card';
+    const miniGrid = p.board.map((v,i) => {
+      const hit = v === 'FREE' || (room.calledNumbers||[]).includes(v);
+      return `<div class="mini-cell${hit?' hit':''}${v==='FREE'?' free':''}"></div>`;
+    }).join('');
+    card.innerHTML = `<div class="opponent-name">${p.name}${p.bingoed?' 🎉':''}</div>
+      <div class="opponent-lines">${p.lines} 條線</div>
+      <div class="mini-grid">${miniGrid}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function addLog(msg, highlight) {
+  const log = document.getElementById('game-log');
+  const item = document.createElement('div');
+  item.className = 'log-item' + (highlight ? ' highlight' : '');
+  item.textContent = msg;
+  log.prepend(item);
+}
+
+let calledNumbersSet = new Set();
+let lastLineCount = 0;
+
+function startGamePolling(initRoom) {
+  renderOpponents(initRoom);
+  if (state.polling) clearInterval(state.polling);
+  calledNumbersSet = new Set(state.calledNumbers);
+  lastLineCount = countLines(state.board, state.calledNumbers);
+  
+  state.polling = setInterval(async () => {
+    const room = await loadRoom(state.roomCode);
+    if (!room) return;
+    
+    const newNums = (room.calledNumbers||[]).filter(n => !calledNumbersSet.has(n));
+    if (newNums.length > 0) {
+      newNums.forEach(n => { calledNumbersSet.add(n); addLog(`叫號：${n}`); });
+      state.calledNumbers = room.calledNumbers;
+      renderBoard();
+      updateCalledNumbers();
+      document.getElementById('last-called').textContent = room.calledNumbers[room.calledNumbers.length-1] || '-';
+      
+      const newLines = countLines(state.board, state.calledNumbers);
+      if (newLines > lastLineCount) {
+        document.getElementById('bingo-announce').style.display = 'block';
+        document.getElementById('bingo-announce-text').textContent = `你完成了第 ${newLines} 條線！`;
+        setTimeout(() => document.getElementById('bingo-announce').style.display = 'none', 3000);
+        addLog(`你完成了第 ${newLines} 條線！`, true);
+        lastLineCount = newLines;
+        
+        const me = room.players.find(p => p.id === state.playerId);
+        if (me) { me.lines = newLines; if (newLines >= 5) me.bingoed = true; }
+        await saveRoom(room);
+      }
+    }
+    
+    renderOpponents(room);
+    
+    const dot = document.getElementById('status-dot');
+    const stxt = document.getElementById('status-text');
+    if (room.status === 'ended') {
+      dot.className = 'dot ended';
+      stxt.textContent = `遊戲結束！勝者：${room.winner || '未知'}`;
+      clearInterval(state.polling);
+      showEndScreen(room);
+    } else {
+      dot.className = 'dot';
+      const last = room.calledNumbers && room.calledNumbers.length > 0 ? `最新號碼：${room.calledNumbers[room.calledNumbers.length-1]}` : '等待叫號...';
+      stxt.textContent = last;
+    }
+  }, 2000);
+}
+
+async function callNumber() {
+  const btn = document.getElementById('call-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> 叫號中...';
+  
+  const room = await loadRoom(state.roomCode);
+  if (!room) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-dice" aria-hidden="true"></i> 叫下一號'; return; }
+  
+  const already = new Set(room.calledNumbers || []);
+  const pool = [];
+  for (let n = 1; n <= 75; n++) if (!already.has(n)) pool.push(n);
+  
+  if (pool.length === 0) {
+    showError('game-error', '所有號碼都已叫完！');
+    btn.disabled = false; btn.innerHTML = '<i class="ti ti-dice" aria-hidden="true"></i> 叫下一號';
+    return;
+  }
+  
+  const num = pool[Math.floor(Math.random() * pool.length)];
+  room.calledNumbers = [...(room.calledNumbers || []), num];
+  room.events.push({ type: 'call', num, ts: Date.now() });
+  
+  const winner = room.players.find(p => countLines(p.board, room.calledNumbers) >= 5);
+  if (winner) {
+    room.status = 'ended';
+    room.winner = winner.name;
+    room.events.push({ type: 'win', name: winner.name, ts: Date.now() });
+  }
+  
+  await saveRoom(room);
+  document.getElementById('last-called').textContent = num;
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-dice" aria-hidden="true"></i> 叫下一號';
+}
+
+function showEndScreen(room) {
+  if (document.getElementById('screen-end').classList.contains('active')) return;
+  clearInterval(state.polling);
+  const isWinner = room.winner === state.playerName;
+  const endDiv = document.getElementById('end-result');
+  endDiv.innerHTML = `
+    <div style="text-align:center;padding:1rem;">
+      <div style="font-size:48px;margin-bottom:12px;">${isWinner ? '🏆' : '😊'}</div>
+      <h2 style="font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;">${isWinner ? '恭喜你獲勝！' : '遊戲結束'}</h2>
+      <p style="font-size:14px;color:var(--color-text-secondary);">勝者：${room.winner}</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px;">共叫出 ${room.calledNumbers.length} 個號碼</p>
+    </div>
+  `;
+  showScreen('end');
+}
+
+function copyCode() {
+  const code = state.roomCode;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code);
+  }
+  const btn = event.target.closest('button');
+  btn.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> 已複製！';
+  setTimeout(() => { btn.innerHTML = '<i class="ti ti-copy" aria-hidden="true"></i> 複製代碼'; }, 2000);
+}
+
+async function leaveGame() {
+  if (state.polling) clearInterval(state.polling);
+  const room = await loadRoom(state.roomCode);
+  if (room) {
+    room.players = room.players.filter(p => p.id !== state.playerId);
+    room.events.push({ type: 'leave', name: state.playerName, ts: Date.now() });
+    if (room.players.length === 0 || state.isHost) {
+      room.status = 'ended';
+    }
+    await saveRoom(room);
+  }
+  backToHome();
+}
+
+function backToHome() {
+  if (state.polling) clearInterval(state.polling);
+  state = { playerName: state.playerName, roomCode: '', playerId: '', isHost: false, board: [], calledNumbers: [], lines: 0, polling: null, lastEventIdx: 0, gameLog: [] };
+  document.getElementById('join-code').value = '';
+  showScreen('home');
+}
+
+document.getElementById('join-code').addEventListener('input', function() {
+  this.value = this.value.toUpperCase();
+});
+</script>
