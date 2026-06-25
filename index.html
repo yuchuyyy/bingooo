@@ -8,22 +8,21 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0f0f1a;--bg2:#1a1a2e;--surface:#16213e;--surface2:#1e2a4a;
+  --bg:#0f0f1a;--surface:#16213e;--surface2:#1e2a4a;
   --accent:#7c6ff7;--accent2:#a78bfa;--gold:#f0c060;
   --text:#e2e8f0;--muted:#94a3b8;--border:rgba(124,111,247,0.25);
   --danger:#f87171;--success:#4ade80;
 }
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
-.screen{display:none;min-height:100vh;padding:1.5rem 1rem;flex-direction:column;align-items:center}
+.screen{display:none;min-height:100vh;padding:1.25rem 1rem;flex-direction:column;align-items:center}
 .screen.active{display:flex}
 .center{justify-content:center}
-
-/* 共用元件 */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem}
-input{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.6rem 1rem;color:var(--text);font-size:1rem;outline:none;transition:border-color .2s;width:100%}
-input:focus{border-color:var(--accent)}
+input,select{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.6rem 1rem;color:var(--text);font-size:.95rem;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
 input::placeholder{color:var(--muted)}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+select option{background:var(--surface2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.625rem 1.25rem;border-radius:10px;font-weight:500;font-size:.9rem;cursor:pointer;transition:all .2s;border:none;outline:none;width:100%}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn-primary{background:linear-gradient(135deg,var(--accent),#5b53d4);color:#fff}
@@ -32,82 +31,98 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .btn-ghost:hover:not(:disabled){background:var(--surface)}
 .gradient-text{background:linear-gradient(90deg,var(--accent),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:.25rem .9rem;font-size:.82rem;color:var(--muted)}
-.label{font-size:.82rem;color:var(--muted);margin-bottom:.4rem;display:block}
-.error{color:var(--danger);font-size:.85rem;text-align:center;min-height:1.2em}
-.spinner{width:24px;height:24px;border:2.5px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+.lbl{font-size:.82rem;color:var(--muted);margin-bottom:.35rem;display:block}
+.err{color:var(--danger);font-size:.83rem;text-align:center;min-height:1.2em}
+.spinner{width:22px;height:22px;border:2.5px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes flash{0%,100%{box-shadow:0 0 0 var(--gold)}50%{box-shadow:0 0 18px var(--gold)}}
+@keyframes flash{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 16px var(--gold)}}
 
 /* 首頁 */
-#screen-home{gap:0}
 .home-inner{max-width:420px;width:100%}
-.logo{text-align:center;margin-bottom:2.5rem}
-.logo .emoji{font-size:3.5rem}
-.logo h1{font-size:2.4rem;font-weight:800;letter-spacing:-.02em}
-.logo p{color:var(--muted);margin-top:.4rem;font-size:.9rem}
-.tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:1.25rem;border:1px solid var(--border)}
-.tab{flex:1;padding:.55rem;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:.88rem;transition:all .2s;background:transparent;color:var(--muted)}
+.logo{text-align:center;margin-bottom:2rem}
+.logo .emoji{font-size:3rem}
+.logo h1{font-size:2.2rem;font-weight:800;letter-spacing:-.02em}
+.logo p{color:var(--muted);margin-top:.35rem;font-size:.88rem}
+.tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:1.1rem;border:1px solid var(--border)}
+.tab{flex:1;padding:.5rem;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:.86rem;transition:all .2s;background:transparent;color:var(--muted)}
 .tab.active{background:var(--accent);color:#fff;font-weight:600}
-.form-card{display:flex;flex-direction:column;gap:.9rem}
-.code-input{font-size:1.6rem;letter-spacing:.25em;text-align:center;font-weight:700}
+.form-card{display:flex;flex-direction:column;gap:.85rem}
+.code-input{font-size:1.5rem;letter-spacing:.25em;text-align:center;font-weight:700}
+
+/* 房間設定（房主） */
+.settings-section{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.settings-title{font-size:.78rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.1rem}
+.range-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+.range-sep{color:var(--muted);font-size:.85rem;text-align:center}
+.win-options{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.win-opt{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:8px;cursor:pointer;border:1px solid var(--border);transition:all .2s;font-size:.82rem;background:var(--surface)}
+.win-opt input[type=checkbox]{width:auto;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.win-opt:has(input:checked){border-color:var(--accent);background:rgba(124,111,247,.12);color:var(--accent2)}
 
 /* 等待畫面 */
-#screen-wait{gap:1.5rem;justify-content:center}
+#screen-wait{justify-content:center}
 .wait-box{max-width:380px;width:100%;text-align:center}
 .room-code-big{font-size:3.5rem;font-weight:800;letter-spacing:.2em;color:var(--accent2);margin:.5rem 0}
-.wait-status{color:var(--muted);font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem}
+.wait-status{color:var(--muted);font-size:.88rem;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.75rem}
+.settings-preview{margin-top:1rem;text-align:left;background:var(--surface2);border-radius:10px;padding:.75rem;font-size:.82rem;color:var(--muted);line-height:1.8}
 
-/* 設定卡片畫面 */
+/* 設定卡片 */
 #screen-setup{gap:0}
-.setup-inner{max-width:480px;width:100%}
-.setup-header{text-align:center;margin-bottom:1.25rem}
-.setup-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
-.count-text{font-size:.85rem;color:var(--muted)}
+.setup-inner{max-width:500px;width:100%}
+.setup-header{text-align:center;margin-bottom:1rem}
+.setup-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem}
+.count-text{font-size:.83rem;color:var(--muted)}
 .count-text span{font-weight:700;color:var(--accent2)}
-.btn-sm{width:auto;padding:.32rem .8rem;font-size:.82rem}
-.grid5x5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.8rem;margin-bottom:.9rem}
-.grid5x5 input{text-align:center;padding:.5rem 0;font-size:.95rem;font-weight:600;border-radius:8px;background:var(--surface2);border:1px solid var(--border);transition:all .2s}
+.btn-sm{width:auto;padding:.3rem .75rem;font-size:.8rem}
+.grid5x5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.75rem;margin-bottom:.8rem}
+.grid5x5 input{text-align:center;padding:.45rem 0;font-size:.92rem;font-weight:600;border-radius:8px;background:var(--surface2);border:1px solid var(--border);transition:all .2s}
 .grid5x5 input.filled{background:rgba(124,111,247,.15);border-color:rgba(124,111,247,.4);color:var(--accent2)}
 
-/* 遊戲畫面 */
+/* 遊戲主畫面 */
 #screen-game{padding:.75rem;gap:0}
 .game-inner{max-width:640px;width:100%}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
-.turn-badge{padding:.28rem .85rem;border-radius:20px;font-size:.82rem;font-weight:600;border:1px solid;transition:all .3s}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.turn-badge{padding:.25rem .8rem;border-radius:20px;font-size:.8rem;font-weight:600;border:1px solid;transition:all .3s}
 .turn-badge.mine{background:rgba(124,111,247,.2);color:var(--accent2);border-color:rgba(124,111,247,.5)}
 .turn-badge.theirs{background:var(--surface);color:var(--muted);border-color:var(--border)}
-.last-called{text-align:center;margin:.25rem 0 .75rem}
-.last-called .num{font-size:3.2rem;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.02em}
-.last-called .sub{font-size:.78rem;color:var(--muted)}
-.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.7rem}
+.last-called-area{text-align:center;margin:.1rem 0 .65rem}
+.last-num{font-size:3rem;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.02em}
+.last-sub{font-size:.76rem;color:var(--muted);margin-top:.1rem}
+.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.65rem}
 .bingo-card-wrap{width:100%}
-.card-label{font-size:.82rem;font-weight:600;margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
-.card-label .dot{width:8px;height:8px;border-radius:50%}
-.bingo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:var(--surface);border:1px solid;border-radius:11px;padding:.5rem}
-.bingo-grid.mine{border-color:rgba(124,111,247,.4)}
-.bingo-grid.theirs{border-color:var(--border)}
-.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.78rem;font-weight:500;background:var(--surface2);transition:all .25s}
+.card-label{font-size:.8rem;font-weight:600;margin-bottom:.35rem;display:flex;align-items:center;gap:.35rem}
+.card-label .dot{width:7px;height:7px;border-radius:50%}
+.bingo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;border:1px solid;border-radius:11px;padding:.45rem}
+.bingo-grid.mine{border-color:rgba(124,111,247,.4);background:rgba(124,111,247,.04)}
+.bingo-grid.theirs{border-color:var(--border);background:rgba(255,255,255,.02)}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.78rem;font-weight:500;background:var(--surface2);transition:all .25s;user-select:none}
 .cell.marked{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700}
 .cell.win{background:linear-gradient(135deg,#f0c060,#f97316);color:#fff;font-weight:700;animation:flash 1s ease-in-out infinite}
-.call-box{margin-bottom:.6rem}
-.call-row{display:flex;gap:.5rem}
-.call-row input{flex:1;text-align:center;font-size:1.15rem;font-weight:700}
-.call-row .btn{width:auto;padding:.625rem 1.1rem;white-space:nowrap}
-.history-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.75rem}
-.history-title{font-size:.78rem;color:var(--muted);margin-bottom:.45rem}
+.cell.hidden-num{color:var(--surface2)} /* 對方的格子：隱藏數字 */
+.cell.hidden-num.marked{color:#fff}
+.cell.hidden-num.win{color:#fff}
+.call-box{margin-bottom:.55rem}
+.call-row{display:flex;gap:.5rem;margin-top:.4rem}
+.call-row input{flex:1;text-align:center;font-size:1.1rem;font-weight:700}
+.call-row .btn{width:auto;padding:.625rem 1rem;white-space:nowrap}
+.call-hint{font-size:.8rem;color:var(--muted)}
+.history-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.65rem;margin-top:.55rem}
+.history-title{font-size:.76rem;color:var(--muted);margin-bottom:.4rem}
 .history-nums{display:flex;flex-wrap:wrap;gap:3px}
-.history-nums .n{padding:2px 7px;border-radius:5px;font-size:.8rem;background:var(--surface2);color:var(--muted)}
+.history-nums .n{padding:2px 7px;border-radius:5px;font-size:.78rem;background:var(--surface2);color:var(--muted)}
 .history-nums .n.latest{background:var(--accent);color:#fff;font-weight:700}
+.win-cond-display{font-size:.75rem;color:var(--muted);margin-top:.3rem}
+.win-cond-display strong{color:var(--accent2)}
 
 /* 勝利彈窗 */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:99;backdrop-filter:blur(4px);display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99;backdrop-filter:blur(4px)}
 .overlay.show{display:flex}
-.win-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2rem;text-align:center;max-width:320px;width:90%;display:flex;flex-direction:column;gap:1rem}
-.win-emoji{font-size:4rem}
-.win-title{font-size:1.6rem;font-weight:800}
-.win-sub{color:var(--muted);font-size:.9rem}
-.win-btns{display:flex;flex-direction:column;gap:.5rem}
+.win-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem 1.75rem;text-align:center;max-width:320px;width:90%;display:flex;flex-direction:column;gap:.9rem}
+.win-emoji{font-size:3.5rem}
+.win-title{font-size:1.5rem;font-weight:800}
+.win-sub{color:var(--muted);font-size:.88rem}
+.win-cond-tag{display:inline-block;background:rgba(124,111,247,.2);color:var(--accent2);border-radius:8px;padding:.2rem .6rem;font-size:.8rem;font-weight:600}
+.win-btns{display:flex;flex-direction:column;gap:.45rem}
 </style>
 </head>
 <body>
@@ -118,7 +133,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     <div class="logo">
       <div class="emoji">🎯</div>
       <h1 class="gradient-text">Bingo Online</h1>
-      <p>2人即時對戰，先連線者獲勝</p>
+      <p>2人即時對戰，先達成目標者獲勝</p>
     </div>
     <div class="tabs">
       <button class="tab active" onclick="switchTab('create')">🏠 建立房間</button>
@@ -126,27 +141,57 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
     </div>
     <div class="card form-card">
       <div>
-        <span class="label">你的暱稱</span>
+        <span class="lbl">你的暱稱</span>
         <input id="nickname" type="text" placeholder="輸入暱稱..." maxlength="12">
       </div>
+
+      <!-- 加入房間 -->
       <div id="join-field" style="display:none">
-        <span class="label">房間代碼（4位數）</span>
+        <span class="lbl">房間代碼（4位數）</span>
         <input id="room-input" type="text" class="code-input" placeholder="1234" maxlength="4">
       </div>
-      <p class="error" id="home-err"></p>
+
+      <!-- 建立房間的設定 -->
+      <div id="create-settings">
+        <div class="settings-section">
+          <div class="settings-title">🎮 遊戲設定</div>
+          <div>
+            <span class="lbl">號碼範圍</span>
+            <div class="range-row">
+              <input type="number" id="range-min" value="1" min="1" max="98" placeholder="最小">
+              <span class="range-sep">—</span>
+              <input type="number" id="range-max" value="75" min="2" max="999" placeholder="最大">
+            </div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">範圍內需至少有 25 個數字</div>
+          </div>
+          <div>
+            <span class="lbl">獲勝條件（可多選）</span>
+            <div class="win-options">
+              <label class="win-opt"><input type="checkbox" value="line" checked> 任一直行或橫行</label>
+              <label class="win-opt"><input type="checkbox" value="triple"> 任意3條連線</label>
+              <label class="win-opt"><input type="checkbox" value="x"> X 形（雙對角）</label>
+              <label class="win-opt"><input type="checkbox" value="cross"> 十字（中行＋中列）</label>
+              <label class="win-opt"><input type="checkbox" value="frame"> 外框一圈</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="err" id="home-err"></p>
       <button class="btn btn-primary" id="action-btn" onclick="handleAction()">建立房間</button>
     </div>
-    <p style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:1.25rem">建立房間後，將代碼分享給朋友即可開始</p>
+    <p style="text-align:center;color:var(--muted);font-size:.78rem;margin-top:1rem">建立房間後，將代碼分享給朋友即可開始</p>
   </div>
 </div>
 
 <!-- 等待對手 -->
 <div id="screen-wait" class="screen center">
   <div class="wait-box">
-    <div class="card" style="text-align:center;padding:2rem">
-      <p style="color:var(--muted);font-size:.85rem;margin-bottom:.25rem">房間代碼</p>
+    <div class="card" style="padding:1.75rem">
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:.2rem">房間代碼</p>
       <div class="room-code-big" id="display-code">----</div>
-      <p style="color:var(--muted);font-size:.82rem;margin-bottom:1.25rem">將代碼分享給朋友</p>
+      <p style="color:var(--muted);font-size:.8rem;margin-bottom:.9rem">將代碼分享給朋友</p>
+      <div class="settings-preview" id="settings-preview"></div>
       <div class="wait-status">
         <div class="spinner"></div>
         <span id="wait-msg">等待對手加入...</span>
@@ -159,19 +204,20 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <div id="screen-setup" class="screen">
   <div class="setup-inner">
     <div class="setup-header">
-      <div class="badge" style="margin-bottom:.75rem">房間 <strong id="setup-code" style="color:var(--accent2);letter-spacing:.1em"></strong></div>
-      <h2 style="font-size:1.4rem;font-weight:700">填入你的賓果號碼</h2>
-      <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">25 個不重複數字（1–99）</p>
+      <div class="badge" style="margin-bottom:.65rem">房間 <strong id="setup-code" style="color:var(--accent2);letter-spacing:.1em"></strong></div>
+      <h2 style="font-size:1.35rem;font-weight:700">填入你的賓果號碼</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-top:.25rem" id="setup-range-hint">25 個不重複數字</p>
     </div>
     <div class="setup-toolbar">
       <span class="count-text">已填 <span id="fill-count">0</span> / 25</span>
       <button class="btn btn-ghost btn-sm" onclick="autoFill()">🎲 隨機填入</button>
     </div>
     <div class="grid5x5" id="setup-grid"></div>
-    <p class="error" id="setup-err"></p>
-    <div id="setup-waiting" style="display:none;text-align:center;padding:.9rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:.88rem;margin-bottom:.9rem">
-      <div class="spinner" style="margin-bottom:.5rem"></div>
-      <p>卡片已確認，等待對手完成...</p>
+    <p class="err" id="setup-err"></p>
+    <div id="setup-waiting" style="display:none;text-align:center;padding:.85rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:.86rem;margin-bottom:.8rem">
+      <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;color:var(--muted)">
+        <div class="spinner"></div> 卡片已確認，等待對手完成...
+      </div>
     </div>
     <button class="btn btn-primary" id="confirm-btn" onclick="confirmCard()">✅ 確認卡片</button>
   </div>
@@ -184,28 +230,44 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       <div class="badge">房間 <strong id="game-code" style="color:var(--accent2);letter-spacing:.08em"></strong></div>
       <div class="turn-badge" id="turn-badge">等待中</div>
     </div>
-    <div class="last-called" id="last-called-box" style="display:none">
-      <div class="num" id="last-num">-</div>
-      <div class="sub" id="called-count">已叫 0 個號碼</div>
+
+    <!-- 最新叫號 -->
+    <div class="last-called-area" id="last-called-box" style="display:none">
+      <div class="last-num" id="last-num">-</div>
+      <div class="last-sub" id="called-count">已叫 0 個號碼</div>
     </div>
+
+    <!-- 雙方卡片 -->
     <div class="cards-row">
       <div class="bingo-card-wrap">
-        <div class="card-label"><div class="dot" style="background:var(--accent)"></div><span id="my-name-label">我</span></div>
+        <div class="card-label">
+          <div class="dot" style="background:var(--accent)"></div>
+          <span id="my-name-label">我</span>
+        </div>
         <div class="bingo-grid mine" id="my-grid"></div>
       </div>
       <div class="bingo-card-wrap">
-        <div class="card-label"><div class="dot" style="background:#64748b"></div><span id="opp-name-label">對手</span></div>
+        <div class="card-label">
+          <div class="dot" style="background:#64748b"></div>
+          <span id="opp-name-label">對手</span>
+          <span style="color:var(--muted);font-size:.72rem">（數字隱藏）</span>
+        </div>
         <div class="bingo-grid theirs" id="opp-grid"></div>
       </div>
     </div>
-    <div class="call-box card" id="call-area">
-      <span class="label" id="call-hint">輸入號碼叫號（1–99）</span>
+
+    <!-- 叫號 -->
+    <div class="call-box card">
+      <div class="call-hint" id="call-hint">輸入號碼叫號</div>
       <div class="call-row">
-        <input type="number" id="call-input" min="1" max="99" placeholder="1–99" onkeydown="if(event.key==='Enter')callNumber()">
-        <button class="btn btn-primary call-row" id="call-btn" onclick="callNumber()" style="width:auto;padding:.625rem 1.1rem">叫號</button>
+        <input type="number" id="call-input" placeholder="號碼" onkeydown="if(event.key==='Enter')callNumber()">
+        <button class="btn btn-primary" id="call-btn" onclick="callNumber()" style="width:auto;padding:.625rem 1rem">叫號</button>
       </div>
+      <div class="win-cond-display" id="win-cond-display"></div>
     </div>
-    <div class="history-box" id="history-box" style="display:none;margin-top:.6rem">
+
+    <!-- 已叫號碼 -->
+    <div class="history-box" id="history-box" style="display:none">
       <div class="history-title">已叫號碼</div>
       <div class="history-nums" id="history-nums"></div>
     </div>
@@ -217,6 +279,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <div class="win-card">
     <div class="win-emoji" id="win-emoji">🏆</div>
     <div class="win-title" id="win-title">你贏了！</div>
+    <div class="win-cond-tag" id="win-cond-tag"></div>
     <div class="win-sub" id="win-sub">恭喜完成賓果！</div>
     <div class="win-btns">
       <button class="btn btn-primary" onclick="restartGame()">🔄 再來一局</button>
@@ -228,111 +291,159 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <script>
 // ── 狀態 ──────────────────────────────────────────────
 let peer, conn
-let myNickname = '', oppNickname = ''
-let isHost = false
-let roomCode = ''
-let myCard = []        // number[25]
-let oppCard = []
-let calledNumbers = []
-let myTurn = false
-let gameOver = false
-let myCardReady = false, oppCardReady = false
-let setupTab = 'create'
+let myNickname='', oppNickname=''
+let isHost=false, roomCode=''
+let myCard=[], oppCard=[]
+let calledNumbers=[]
+let myTurn=false, gameOver=false
+let myCardReady=false, oppCardReady=false
+let setupTab='create'
+
+// 遊戲設定（房主設定後同步給對手）
+let gameSettings = {
+  rangeMin: 1,
+  rangeMax: 75,
+  winConditions: ['line']  // 預設任一直行或橫行
+}
+
+// ── 獲勝條件定義 ──────────────────────────────────────
+// 所有直/橫/斜連線的索引
+const ALL_LINES = [
+  // 5橫
+  [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+  // 5直
+  [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+  // 2斜
+  [0,6,12,18,24],[4,8,12,16,20]
+]
+function countLines(m){ return ALL_LINES.filter(line=>line.every(i=>m[i])).length }
+function getLinesCells(m){ const s=new Set(); ALL_LINES.forEach(line=>{ if(line.every(i=>m[i])) line.forEach(i=>s.add(i)) }); return s }
+
+const WIN_DEFS = {
+  line:   { label:'任一直行或橫行', check: m=>ALL_LINES.slice(0,10).some(line=>line.every(i=>m[i])) },
+  triple: { label:'任意3條連線',    check: m=>countLines(m)>=3 },
+  x:      { label:'X形（雙對角）',  check: m=>([0,6,12,18,24].every(i=>m[i])&&[4,8,12,16,20].every(i=>m[i])) },
+  cross:  { label:'十字（中行＋中列）', check: m=>([0,1,2,3,4].every(c=>m[10+c])&&[0,1,2,3,4].every(r=>m[r*5+2])) },
+  frame:  { label:'外框一圈',       check: m=>{ const fr=[0,1,2,3,4,9,14,19,24,23,22,21,20,15,10,5]; return fr.every(i=>m[i]) } },
+}
+
+// 獲勝格子（for 高亮）
+const WIN_CELLS = {
+  line:   (m)=>{ const s=new Set(); ALL_LINES.slice(0,10).forEach(line=>{ if(line.every(i=>m[i])) line.forEach(i=>s.add(i)) }); return s },
+  triple: (m)=>getLinesCells(m),
+  x:      (m)=>{ const s=new Set(); if([0,6,12,18,24].every(i=>m[i])&&[4,8,12,16,20].every(i=>m[i])){ [0,6,12,18,24,4,8,16,20].forEach(i=>s.add(i)) } return s },
+  cross:  (m)=>{ const s=new Set(); if([0,1,2,3,4].every(c=>m[10+c])&&[0,1,2,3,4].every(r=>m[r*5+2])){ [0,1,2,3,4].forEach(c=>s.add(10+c)); [0,1,2,3,4].forEach(r=>s.add(r*5+2)); } return s },
+  frame:  (m)=>{ const fr=[0,1,2,3,4,9,14,19,24,23,22,21,20,15,10,5]; const s=new Set(); if(fr.every(i=>m[i]))fr.forEach(i=>s.add(i)); return s },
+}
 
 // ── 工具 ──────────────────────────────────────────────
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'))
-  document.getElementById('screen-' + id).classList.add('active')
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active')}
+function setErr(id,msg){document.getElementById(id).textContent=msg}
+function send(obj){if(conn&&conn.open)conn.send(obj)}
+
+function getSelectedWinConditions(){
+  return Array.from(document.querySelectorAll('.win-options input:checked')).map(c=>c.value)
 }
-function setErr(id, msg) { document.getElementById(id).textContent = msg }
 
 // ── 首頁 ──────────────────────────────────────────────
-function switchTab(tab) {
-  setupTab = tab
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active', (i===0&&tab==='create')||(i===1&&tab==='join')))
-  document.getElementById('join-field').style.display = tab==='join' ? 'block' : 'none'
-  document.getElementById('action-btn').textContent = tab==='create' ? '建立房間' : '加入遊戲'
+function switchTab(tab){
+  setupTab=tab
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='create')||(i===1&&tab==='join')))
+  document.getElementById('join-field').style.display=tab==='join'?'block':'none'
+  document.getElementById('create-settings').style.display=tab==='create'?'block':'none'
+  document.getElementById('action-btn').textContent=tab==='create'?'建立房間':'加入遊戲'
   setErr('home-err','')
 }
 
-function handleAction() {
-  myNickname = document.getElementById('nickname').value.trim()
-  if (!myNickname) { setErr('home-err','請輸入暱稱'); return }
-  if (setupTab === 'create') createRoom()
+function handleAction(){
+  myNickname=document.getElementById('nickname').value.trim()
+  if(!myNickname){setErr('home-err','請輸入暱稱');return}
+  if(setupTab==='create') createRoom()
   else joinRoom()
 }
 
-function genCode() { return String(Math.floor(1000+Math.random()*9000)) }
+function createRoom(){
+  const rMin=parseInt(document.getElementById('range-min').value)||1
+  const rMax=parseInt(document.getElementById('range-max').value)||75
+  if(rMin<1){setErr('home-err','最小值需 ≥ 1');return}
+  if(rMax<=rMin){setErr('home-err','最大值需大於最小值');return}
+  if(rMax-rMin+1<25){setErr('home-err','範圍內需至少有 25 個數字');return}
+  const wins=getSelectedWinConditions()
+  if(wins.length===0){setErr('home-err','請至少選一個獲勝條件');return}
 
-function createRoom() {
-  isHost = true
-  roomCode = genCode()
-  document.getElementById('display-code').textContent = roomCode
-  document.getElementById('setup-code').textContent = roomCode
-  document.getElementById('game-code').textContent = roomCode
+  gameSettings={rangeMin:rMin,rangeMax:rMax,winConditions:wins}
+  isHost=true
+  roomCode=String(Math.floor(1000+Math.random()*9000))
+
+  document.getElementById('display-code').textContent=roomCode
+  document.getElementById('setup-code').textContent=roomCode
+  document.getElementById('game-code').textContent=roomCode
+  renderSettingsPreview()
   showScreen('wait')
 
-  peer = new Peer(roomCode, {debug:0})
-  peer.on('open', ()=>{
-    document.getElementById('wait-msg').textContent = '等待對手加入...'
-  })
-  peer.on('connection', c => {
-    conn = c
-    setupConn()
-  })
-  peer.on('error', e => { setErr('home-err','連線錯誤：'+e.type); showScreen('home') })
+  peer=new Peer(roomCode,{debug:0})
+  peer.on('open',()=>{document.getElementById('wait-msg').textContent='等待對手加入...'})
+  peer.on('connection',c=>{conn=c;setupConn()})
+  peer.on('error',e=>{setErr('home-err','連線錯誤：'+e.type);showScreen('home')})
 }
 
-function joinRoom() {
-  roomCode = document.getElementById('room-input').value.trim()
-  if (!/^\d{4}$/.test(roomCode)) { setErr('home-err','請輸入4位數代碼'); return }
-  isHost = false
-  document.getElementById('setup-code').textContent = roomCode
-  document.getElementById('game-code').textContent = roomCode
+function joinRoom(){
+  roomCode=document.getElementById('room-input').value.trim()
+  if(!/^\d{4}$/.test(roomCode)){setErr('home-err','請輸入4位數代碼');return}
+  isHost=false
+  document.getElementById('setup-code').textContent=roomCode
+  document.getElementById('game-code').textContent=roomCode
   showScreen('wait')
-  document.getElementById('wait-msg').textContent = '連線中...'
+  document.getElementById('wait-msg').textContent='連線中...'
 
-  peer = new Peer(undefined, {debug:0})
-  peer.on('open', ()=>{
-    conn = peer.connect(roomCode)
-    setupConn()
-  })
-  peer.on('error', e=>{
-    if (e.type==='peer-unavailable') setErr('home-err','找不到此房間，請確認代碼')
-    else setErr('home-err','連線錯誤：'+e.type)
+  peer=new Peer(undefined,{debug:0})
+  peer.on('open',()=>{conn=peer.connect(roomCode);setupConn()})
+  peer.on('error',e=>{
+    setErr('home-err',e.type==='peer-unavailable'?'找不到此房間，請確認代碼':'連線錯誤：'+e.type)
     showScreen('home')
   })
 }
 
-// ── P2P 連線 ──────────────────────────────────────────
-function setupConn() {
-  conn.on('open', ()=>{
-    send({ type:'hello', nickname: myNickname })
-    document.getElementById('wait-msg').textContent = '已連線！'
-    setTimeout(()=> showSetup(), 600)
-  })
-  conn.on('data', onData)
-  conn.on('close', ()=>{ if(!gameOver) alert('對手斷線了') })
+function renderSettingsPreview(){
+  const condLabels=gameSettings.winConditions.map(k=>WIN_DEFS[k].label).join('、')
+  document.getElementById('settings-preview').innerHTML=
+    `<b style="color:var(--text)">號碼範圍：</b>${gameSettings.rangeMin} – ${gameSettings.rangeMax}<br>
+     <b style="color:var(--text)">獲勝條件：</b>${condLabels}`
 }
 
-function send(obj) { if(conn && conn.open) conn.send(obj) }
+// ── P2P ──────────────────────────────────────────────
+function setupConn(){
+  conn.on('open',()=>{
+    send({type:'hello',nickname:myNickname})
+    document.getElementById('wait-msg').textContent='已連線！'
+    setTimeout(()=>showSetup(),600)
+  })
+  conn.on('data',onData)
+  conn.on('close',()=>{if(!gameOver)alert('對手斷線了')})
+}
 
-function onData(msg) {
-  switch(msg.type) {
+function onData(msg){
+  switch(msg.type){
     case 'hello':
-      oppNickname = msg.nickname
-      document.getElementById('opp-name-label').textContent = oppNickname
+      oppNickname=msg.nickname
+      document.getElementById('opp-name-label').textContent=oppNickname
+      // 把設定同步給對手
+      if(isHost) send({type:'settings',settings:gameSettings})
+      break
+    case 'settings':
+      gameSettings=msg.settings
+      applySettingsToUI()
       break
     case 'card':
-      oppCard = msg.card
-      oppCardReady = true
-      if (myCardReady) startGame()
+      oppCard=msg.card
+      oppCardReady=true
+      if(myCardReady) startGame()
       break
     case 'call':
       receiveCall(msg.number)
       break
     case 'win':
-      showWin(false, oppNickname)
+      showWin(false,oppNickname,msg.condLabel)
       break
     case 'restart':
       doRestart()
@@ -340,25 +451,35 @@ function onData(msg) {
   }
 }
 
+function applySettingsToUI(){
+  const hint=`25 個不重複數字（${gameSettings.rangeMin}–${gameSettings.rangeMax}）`
+  document.getElementById('setup-range-hint').textContent=hint
+  renderSettingsPreview()
+}
+
 // ── 設定卡片 ──────────────────────────────────────────
-function showSetup() {
+function showSetup(){
+  applySettingsToUI()
+  myCard=[]; myCardReady=false; oppCardReady=false
+  document.getElementById('confirm-btn').style.display='flex'
+  document.getElementById('setup-waiting').style.display='none'
   showScreen('setup')
   buildSetupGrid()
 }
 
-function buildSetupGrid() {
-  const grid = document.getElementById('setup-grid')
-  grid.innerHTML = ''
-  for (let i=0;i<25;i++) {
-    const inp = document.createElement('input')
-    inp.type = 'number'; inp.min=1; inp.max=99
-    inp.dataset.i = i
-    inp.value = myCard[i] || ''
-    if (myCard[i]) inp.classList.add('filled')
-    inp.oninput = e => {
-      const v = parseInt(e.target.value)
-      myCard[i] = (v>=1&&v<=99) ? v : undefined
-      e.target.classList.toggle('filled', !!myCard[i])
+function buildSetupGrid(){
+  const grid=document.getElementById('setup-grid')
+  grid.innerHTML=''
+  for(let i=0;i<25;i++){
+    const inp=document.createElement('input')
+    inp.type='number'
+    inp.min=gameSettings.rangeMin; inp.max=gameSettings.rangeMax
+    inp.value=myCard[i]||''
+    if(myCard[i]) inp.classList.add('filled')
+    inp.oninput=e=>{
+      const v=parseInt(e.target.value)
+      myCard[i]=(v>=gameSettings.rangeMin&&v<=gameSettings.rangeMax)?v:undefined
+      e.target.classList.toggle('filled',!!myCard[i])
       updateFillCount()
     }
     grid.appendChild(inp)
@@ -366,169 +487,167 @@ function buildSetupGrid() {
   updateFillCount()
 }
 
-function updateFillCount() {
-  document.getElementById('fill-count').textContent = myCard.filter(Boolean).length
+function updateFillCount(){
+  document.getElementById('fill-count').textContent=myCard.filter(Boolean).length
 }
 
-function autoFill() {
-  const nums = []
-  while(nums.length<25){ const n=Math.floor(Math.random()*75)+1; if(!nums.includes(n)) nums.push(n) }
-  myCard = nums
+function autoFill(){
+  const {rangeMin:mn,rangeMax:mx}=gameSettings
+  const nums=[]
+  const pool=[]
+  for(let i=mn;i<=mx;i++) pool.push(i)
+  while(nums.length<25){
+    const idx=Math.floor(Math.random()*pool.length)
+    nums.push(pool.splice(idx,1)[0])
+  }
+  myCard=nums
   buildSetupGrid()
 }
 
-function confirmCard() {
-  const filled = myCard.filter(Boolean)
-  if (filled.length < 25) { setErr('setup-err','請填滿所有25格'); return }
-  if (new Set(filled).size < 25) { setErr('setup-err','號碼不能重複'); return }
+function confirmCard(){
+  const filled=myCard.filter(Boolean)
+  if(filled.length<25){setErr('setup-err','請填滿所有25格');return}
+  if(new Set(filled).size<25){setErr('setup-err','號碼不能重複');return}
+  const {rangeMin:mn,rangeMax:mx}=gameSettings
+  if(filled.some(n=>n<mn||n>mx)){setErr('setup-err',`號碼需在 ${mn}–${mx} 範圍內`);return}
   setErr('setup-err','')
-  document.getElementById('confirm-btn').style.display = 'none'
-  document.getElementById('setup-waiting').style.display = 'block'
-  myCardReady = true
-  send({ type:'card', card: myCard })
-  if (oppCardReady) startGame()
+  document.getElementById('confirm-btn').style.display='none'
+  document.getElementById('setup-waiting').style.display='block'
+  myCardReady=true
+  send({type:'card',card:myCard})
+  if(oppCardReady) startGame()
 }
 
 // ── 遊戲 ──────────────────────────────────────────────
-function startGame() {
-  calledNumbers = []
-  gameOver = false
-  myTurn = isHost  // 房主先手
-  document.getElementById('my-name-label').textContent = myNickname + '（你）'
-  document.getElementById('opp-name-label').textContent = oppNickname
+function startGame(){
+  calledNumbers=[]; gameOver=false
+  myTurn=isHost
+  document.getElementById('my-name-label').textContent=myNickname+'（你）'
+  document.getElementById('opp-name-label').textContent=oppNickname
+  // 顯示獲勝條件
+  const condText=gameSettings.winConditions.map(k=>WIN_DEFS[k].label).join(' / ')
+  document.getElementById('win-cond-display').innerHTML=`獲勝條件：<strong>${condText}</strong>`
+  document.getElementById('call-hint').textContent=`輸入號碼叫號（${gameSettings.rangeMin}–${gameSettings.rangeMax}）`
+  document.getElementById('call-input').min=gameSettings.rangeMin
+  document.getElementById('call-input').max=gameSettings.rangeMax
   showScreen('game')
   renderCards()
   updateTurnUI()
 }
 
-function renderCards() {
-  renderGrid('my-grid', myCard, true)
-  renderGrid('opp-grid', oppCard, false)
+function renderCards(){
+  renderGrid('my-grid',myCard,true)
+  renderGrid('opp-grid',oppCard,false)
 }
 
-function renderGrid(id, card, isMe) {
-  const el = document.getElementById(id)
-  el.innerHTML = ''
-  const called = new Set(calledNumbers)
-  const wins = getWinCells(card)
-  card.forEach((num, i) => {
-    const div = document.createElement('div')
-    div.className = 'cell' + (wins.has(i) ? ' win' : called.has(num) ? ' marked' : '')
-    div.textContent = num
+function renderGrid(id,card,showNums){
+  const el=document.getElementById(id)
+  el.innerHTML=''
+  const called=new Set(calledNumbers)
+  const marked=card.map(n=>called.has(n))
+  const winCells=getWinCells(card,marked)
+  card.forEach((num,i)=>{
+    const div=document.createElement('div')
+    const isMarked=marked[i], isWin=winCells.has(i)
+    div.className='cell'+(isWin?' win':isMarked?' marked':'')+(showNums?'':' hidden-num')
+    // 自己的卡顯示數字；對方的只有標記後才不顯示（顯示✓），未標記的顯示 ·
+    if(showNums){
+      div.textContent=num
+    } else {
+      div.textContent=isMarked?(isWin?'★':'✓'):'·'
+    }
     el.appendChild(div)
   })
 }
 
-function getWinCells(card) {
-  const called = new Set(calledNumbers)
-  const marked = card.map((n,i) => called.has(n) ? i : -1)
-  const wins = new Set()
-  for(let r=0;r<5;r++){
-    const row=[0,1,2,3,4].map(c=>r*5+c)
-    if(row.every(i=>marked[i]===i)) row.forEach(i=>wins.add(i))
-  }
-  for(let c=0;c<5;c++){
-    const col=[0,1,2,3,4].map(r=>r*5+c)
-    if(col.every(i=>marked[i]===i)) col.forEach(i=>wins.add(i))
-  }
-  const d1=[0,6,12,18,24], d2=[4,8,12,16,20]
-  if(d1.every(i=>marked[i]===i)) d1.forEach(i=>wins.add(i))
-  if(d2.every(i=>marked[i]===i)) d2.forEach(i=>wins.add(i))
+function getWinCells(card,marked){
+  const wins=new Set()
+  gameSettings.winConditions.forEach(k=>{
+    const cells=WIN_CELLS[k](marked)
+    cells.forEach(i=>wins.add(i))
+  })
   return wins
 }
 
-function checkBingo(card) {
-  const called = new Set(calledNumbers)
-  const m = card.map(n=>called.has(n))
-  for(let r=0;r<5;r++) if([0,1,2,3,4].every(c=>m[r*5+c])) return true
-  for(let c=0;c<5;c++) if([0,1,2,3,4].every(r=>m[r*5+c])) return true
-  if([0,6,12,18,24].every(i=>m[i])) return true
-  if([4,8,12,16,20].every(i=>m[i])) return true
-  return false
+function checkWin(card){
+  const called=new Set(calledNumbers)
+  const marked=card.map(n=>called.has(n))
+  for(const k of gameSettings.winConditions){
+    if(WIN_DEFS[k].check(marked)) return WIN_DEFS[k].label
+  }
+  return null
 }
 
-function updateTurnUI() {
-  const badge = document.getElementById('turn-badge')
-  badge.className = 'turn-badge ' + (myTurn ? 'mine' : 'theirs')
-  badge.textContent = myTurn ? '✨ 輪到你了' : `等待 ${oppNickname}...`
-  const inp = document.getElementById('call-input')
-  const btn = document.getElementById('call-btn')
-  const hint = document.getElementById('call-hint')
-  inp.disabled = !myTurn
-  btn.disabled = !myTurn
-  hint.textContent = myTurn ? '輸入號碼叫號（1–99）' : `等待 ${oppNickname} 叫號...`
+function updateTurnUI(){
+  const badge=document.getElementById('turn-badge')
+  badge.className='turn-badge '+(myTurn?'mine':'theirs')
+  badge.textContent=myTurn?'✨ 輪到你了':`等待 ${oppNickname}...`
+  const inp=document.getElementById('call-input')
+  const btn=document.getElementById('call-btn')
+  inp.disabled=!myTurn; btn.disabled=!myTurn
 }
 
-function callNumber() {
-  if (!myTurn || gameOver) return
-  const n = parseInt(document.getElementById('call-input').value)
-  if (!n || n<1 || n>99) return
-  if (calledNumbers.includes(n)) { document.getElementById('call-input').value=''; return }
-  document.getElementById('call-input').value = ''
+function callNumber(){
+  if(!myTurn||gameOver) return
+  const n=parseInt(document.getElementById('call-input').value)
+  const {rangeMin:mn,rangeMax:mx}=gameSettings
+  if(!n||n<mn||n>mx) return
+  if(calledNumbers.includes(n)){document.getElementById('call-input').value='';return}
+  document.getElementById('call-input').value=''
   processCall(n)
-  send({ type:'call', number:n })
-  myTurn = false
-  updateTurnUI()
+  send({type:'call',number:n})
+  myTurn=false; updateTurnUI()
 }
 
-function receiveCall(n) {
+function receiveCall(n){
   processCall(n)
-  myTurn = true
-  updateTurnUI()
+  myTurn=true; updateTurnUI()
 }
 
-function processCall(n) {
+function processCall(n){
   calledNumbers.push(n)
-  // 顯示最新叫號
-  const box = document.getElementById('last-called-box')
-  box.style.display = 'block'
-  document.getElementById('last-num').textContent = n
-  document.getElementById('called-count').textContent = `已叫 ${calledNumbers.length} 個號碼`
-  // 歷史
+  document.getElementById('last-called-box').style.display='block'
+  document.getElementById('last-num').textContent=n
+  document.getElementById('called-count').textContent=`已叫 ${calledNumbers.length} 個號碼`
   updateHistory()
-  // 更新格子
   renderCards()
-  // 檢查勝負
-  if (checkBingo(myCard)) { showWin(true, myNickname); send({type:'win'}); return }
-  if (checkBingo(oppCard)) showWin(false, oppNickname)
+  // 勝負判斷
+  const myWin=checkWin(myCard)
+  const oppWin=checkWin(oppCard)
+  if(myWin){ showWin(true,myNickname,myWin); send({type:'win',condLabel:myWin}); return }
+  if(oppWin) showWin(false,oppNickname,oppWin)
 }
 
-function updateHistory() {
-  const box = document.getElementById('history-box')
-  box.style.display = 'block'
-  const nums = document.getElementById('history-nums')
-  nums.innerHTML = [...calledNumbers].reverse().map((n,i)=>
-    `<span class="n${i===0?' latest':''}">${n}</span>`
-  ).join('')
+function updateHistory(){
+  document.getElementById('history-box').style.display='block'
+  document.getElementById('history-nums').innerHTML=[...calledNumbers].reverse().map((n,i)=>
+    `<span class="n${i===0?' latest':''}">${n}</span>`).join('')
 }
 
 // ── 勝負 ──────────────────────────────────────────────
-function showWin(iWon, name) {
-  gameOver = true
-  document.getElementById('win-emoji').textContent = iWon ? '🏆' : '😢'
-  document.getElementById('win-title').textContent = iWon ? '你贏了！' : `${name} 獲勝`
-  document.getElementById('win-sub').textContent = iWon ? '恭喜完成賓果！' : '下次再接再厲！'
+function showWin(iWon,name,condLabel){
+  gameOver=true
+  document.getElementById('win-emoji').textContent=iWon?'🏆':'😢'
+  document.getElementById('win-title').textContent=iWon?'你贏了！':`${name} 獲勝`
+  document.getElementById('win-cond-tag').textContent=condLabel||''
+  document.getElementById('win-sub').textContent=iWon?'恭喜完成賓果！':'下次再接再厲！'
   document.getElementById('win-overlay').classList.add('show')
 }
 
-function restartGame() {
-  send({type:'restart'})
-  doRestart()
-}
+function restartGame(){ send({type:'restart'}); doRestart() }
 
-function doRestart() {
+function doRestart(){
   document.getElementById('win-overlay').classList.remove('show')
   myCard=[]; oppCard=[]; calledNumbers=[]; myCardReady=false; oppCardReady=false; gameOver=false
   showSetup()
 }
 
-function goHome() {
+function goHome(){
   if(peer) peer.destroy()
   peer=null; conn=null; myCard=[]; oppCard=[]; calledNumbers=[]
   document.getElementById('nickname').value=''
   document.getElementById('room-input').value=''
-  showScreen('home')
-  switchTab('create')
+  showScreen('home'); switchTab('create')
 }
 </script>
 </body>
